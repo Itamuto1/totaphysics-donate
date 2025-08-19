@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" 
+  <title>Donate — Totaphysics</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/backgrounds.css">
+  <link rel="stylesheet" href="assets/css/colorful.css" > 
+</head>
+<body class="bg-donate" class="bg-donate">
+<header class="site">
+  <div class="wrap nav">
+    <div class="brand">Totaphysics</div>
+    <button id="navToggle" class="nav-toggle" aria-expanded="false" aria-controls="navList">☰ Menu</button>
+    <ul id="navList">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="lawbook.html">Lawbook</a></li>
+      <li><a href="library.html">Library</a></li>
+      <li><a href="labs.html">Labs</a></li>
+      <li><a href="simulation.html">Simulation</a></li>
+      <li><a href="institute.html">Institute</a></li>
+      <li><a href="ai.html">AI</a></li>
+      <li><a href="dao.html">DAO</a></li>
+      <li><a href="wallet.html">Wallet</a></li>
+      <li><a href="crowdfund.html">Crowdfund</a></li>
+      <li><a href="donate.html">Donate</a></li>
+      <li><a href="press.html">Press</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="docs/index.html">Docs</a></li>
+    </ul>
+    <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀︎/☾</button>
+  </div>
+</header>
+
+<main class="wrap section">
+    
+  <h1 class="gold center">Support Totaphysical Institute</h1>
+  <p class="center tiny">Your donations fund courses, labs, and scholar tools.</p>
+  <div class="grid-cards">
+    <div class="card">
+      <h3>PayPal</h3>
+      <p>Select an amount, then pay with PayPal.</p>
+      <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+        <button class="btn" data-amt="10">$10</button>
+        <button class="btn" data-amt="50">$50</button>
+        <button class="btn" data-amt="100">$100</button>
+        <button class="btn" data-amt="1000">$1000</button>
+      </div>
+      <div id="paypal-container" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h3>Stripe</h3>
+      <p>Quick checkout via Stripe (Card/Apple Pay/Google Pay).</p>
+      <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+        <button class="btn ghost" data-stripe="USD_10">$10 via Stripe</button>
+        <button class="btn ghost" data-stripe="USD_50">$50 via Stripe</button>
+        <button class="btn ghost" data-stripe="USD_100">$100 via Stripe</button>
+        <button class="btn ghost" data-stripe="USD_1000">$1000 via Stripe</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Load PayPal with client-id from config
+    (function(){
+      const cfg = window.TOTAPHYSICS_CONFIG || {};
+      const cid = cfg.paypalClientId;
+      if(cid){
+        const s = document.createElement('script');
+        s.src = "https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(cid)+"&components=buttons";
+        s.onload = () => {
+          let amount = "10";
+          document.querySelectorAll('[data-amt]').forEach(btn=>{
+            btn.addEventListener('click', ()=>{ amount = btn.getAttribute('data-amt'); });
+          });
+          paypal.Buttons({
+            createOrder: function(data, actions){
+              return actions.order.create({ purchase_units: [{ amount: { value: amount } }] });
+            },
+            onApprove: function(data, actions){
+              return actions.order.capture().then(function(details){
+                alert('Thank you '+ (details.payer && details.payer.name && details.payer.name.given_name || '') +'!');
+              });
+            }
+          }).render('#paypal-container');
+        };
+        document.head.appendChild(s);
+      } else {
+        document.getElementById('paypal-container').innerHTML = '<p class="tiny">Set your PayPal Client ID in <code>assets/js/config.js</code> to enable buttons.</p>';
+      }
+
+      // Stripe
+      const spk = cfg.stripePublicKey;
+      const priceIds = (cfg.stripePriceIds||{});
+      document.querySelectorAll('[data-stripe]').forEach(btn=>{
+        btn.addEventListener('click', async ()=>{
+          if(!spk){ alert('Set Stripe Publishable Key in assets/js/config.js'); return; }
+          if(!window.Stripe){ 
+            const s = document.createElement('script'); 
+            s.src='https://js.stripe.com/v3/'; 
+            s.onload = ()=> redirect(); 
+            document.head.appendChild(s);
+          } else { redirect(); }
+          function redirect(){
+            const stripe = Stripe(spk);
+            const key = btn.getAttribute('data-stripe');
+            const price = priceIds[key];
+            if(!price){ alert('Set price ID for '+key+' in assets/js/config.js'); return; }
+            stripe.redirectToCheckout({
+              lineItems: [{price, quantity:1}],
+              mode: 'payment',
+              successUrl: location.origin + location.pathname + '?success=true',
+              cancelUrl: location.href
+            });
+          }
+        });
+      });
+    })();
+  </script>
+
+  </main>
+  
+
+<footer class="site">
+  <div class="wrap">© <span id="year"></span> Totaphysics — Scroll Civilization of the Eternal</div>
+</footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
